@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tobias Stanzel · tuct</title>
+<meta name="description" content="Tobias Stanzel (tuct): local ESPHome firmware and Home Assistant integrations for air purifiers, humidifiers and air quality sensors.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tuct.github.io/">
+<meta property="og:title" content="Tobias Stanzel · tuct">
+<meta property="og:description" content="Local ESPHome firmware and Home Assistant integrations for air purifiers, humidifiers and air quality sensors.">
+<meta property="og:image" content="https://tuct.github.io/img/levoit-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://github.com/tuct.png?size=64">
+<style>
+:root{--bg:#0c121a;--panel:#131c26;--line:#223140;--text:#eef3f5;--muted:#9fb0b8;--teal:#0E8F8A;--teal2:#14b3ac}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+ background:radial-gradient(1100px 600px at 10% -10%,#123a3a 0%,transparent 60%),var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--teal2);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{padding:72px 0 40px;display:flex;gap:32px;align-items:center;flex-wrap:wrap}
+.avatar{width:128px;height:128px;border-radius:50%;border:3px solid var(--teal);background:var(--panel)}
+h1{font-size:clamp(36px,6vw,56px);line-height:1.05;letter-spacing:-1px;font-weight:800}
+.handle{color:var(--muted);font-size:20px;font-weight:500;margin-top:6px}
+.intro{max-width:720px;font-size:20px;color:#cfdbe0;margin-top:18px}
+.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font-weight:600;font-size:16px;
+ border:1.5px solid var(--teal);color:#cfeeed;background:rgba(14,143,138,.14)}
+.btn:hover{background:rgba(14,143,138,.3);text-decoration:none}
+.btn.solid{background:var(--teal);color:#fff}
+.btn svg{width:18px;height:18px;fill:currentColor}
+h2{font-size:15px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:56px 0 18px;font-weight:700}
+.featured{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.featured img{width:100%;height:100%;object-fit:cover;display:block;background:#0f1720}
+.featured .body{padding:32px 34px;display:flex;flex-direction:column}
+.featured h3{font-size:32px;line-height:1.1;font-weight:800}
+.featured p{color:#cfdbe0;margin-top:12px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;background:rgba(14,143,138,.16);color:#bfe9e6;border:1px solid rgba(14,143,138,.5)}
+.featured .links{margin-top:auto;padding-top:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--teal)}
+.card .img{aspect-ratio:2/1;background:#0f1720;overflow:hidden}
+.card .img img{width:100%;height:100%;object-fit:cover;display:block}
+.card .img.contain img{object-fit:contain;background:#0f1720}
+.card .body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+.card h3{font-size:20px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card p{color:var(--muted);font-size:15px;margin-top:8px;flex:1}
+.card .row{display:flex;gap:16px;margin-top:14px;font-weight:600;font-size:15px}
+.stars{font-size:14px;color:#e8c46a;font-weight:600;white-space:nowrap}
+.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.about div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.about b{display:block;font-size:17px;margin-bottom:6px}
+.about span{color:var(--muted);font-size:15px}
+footer{margin:72px 0 40px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.featured{grid-template-columns:1fr}.featured img{aspect-ratio:16/9}header{padding-top:48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <img class="avatar" src="https://github.com/tuct.png?size=256" alt="Tobias Stanzel">
+  <div>
+    <h1>Tobias Stanzel</h1>
+    <div class="handle">tuct · Vienna</div>
+    <p class="intro">I love code, DIY, 3D printing and electronics. I build local firmware and
+      Home Assistant integrations for air purifiers, humidifiers and air quality sensors.
+      No cloud: everything stays in your own network.</p>
+    <div class="links">
+      <a class="btn solid" href="https://github.com/tuct"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      <a class="btn" href="https://ko-fi.com/P4P721ETB5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h15a4 4 0 010 8h-1.1A6 6 0 0110 18H8a6 6 0 01-6-6V5zm14 2v4h1a2 2 0 000-4h-1zM9.5 8.2C8.6 7.4 7 7.9 7 9.2c0 1.5 2.5 3 2.5 3s2.5-1.5 2.5-3c0-1.3-1.6-1.8-2.5-1z"/></svg>Support me on Ko-fi</a>
+    </div>
+  </div>
+</header>
+
+<h2>Featured project</h2>
+<section class="featured">
+  <a href="https://tuct.github.io/levoit/"><img src="img/levoit-photos.jpg" alt="Supported Levoit purifiers, and an opened Core 400S with a new ESP32 on 4 wires"></a>
+  <div class="body">
+    <h3>Levoit ESPHome <span class="stars" data-repo="levoit">★ 174</span></h3>
+    <p>Local firmware for Levoit air purifiers and humidifiers, and Philips purifiers.
+      The ESPHome component talks to the device's own MCU over UART, decoded from captures.
+      Native Home Assistant, the stock features, no VeSync cloud.</p>
+    <div class="chips"><span class="chip">Core</span><span class="chip">Vital</span><span class="chip">Everest Air</span><span class="chip">Sprout</span><span class="chip">Superior 6000S</span><span class="chip">OasisMist</span><span class="chip">Philips</span></div>
+    <div class="links">
+      <a class="btn solid" href="https://tuct.github.io/levoit/">Docs and guides</a>
+      <a class="btn" href="https://github.com/tuct/levoit">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<h2>Home Assistant</h2>
+<section class="grid">
+  <a class="card" href="https://tuct.github.io/levoit-esphome-ha/">
+    <div class="img"><img src="img/levoit-esphome-ha.png" alt="Levoit ESPHome for Home Assistant" loading="lazy"></div>
+    <div class="body">
+      <h3>Levoit ESPHome for HA <span class="stars" data-repo="levoit-esphome-ha">★ 6</span></h3>
+      <p>The companion integration (HACS) for ESPHome-flashed Levoit and Philips devices: a sidebar page, dashboard cards, groups and firmware updates.</p>
+    </div>
+  </a>
+  <a class="card" href="https://tuct.github.io/room-climate-ha/">
+    <div class="img"><img src="img/room-climate-ha.png" alt="Room Climate for Home Assistant" loading="lazy"></div>
+    <div class="body">
+      <h3>Room Climate <span class="stars" data-repo="room-climate-ha">★ 5</span></h3>
+      <p>Purifiers and humidifiers of any brand in Home Assistant: rooms that run them together, a page for each device and dashboard cards. Levoit, Xiaomi, or any device mapped by hand.</p>
+    </div>
+  </a>
+</section>
+
+<h2>ESPHome and hardware</h2>
+<section class="grid">
+  <a class="card" href="https://tuct.github.io/alpstuga-esphome/">
+    <div class="img"><img src="img/alpstuga-esphome.png" alt="IKEA ALPSTUGA with ESPHome" loading="lazy"></div>
+    <div class="body">
+      <h3>ALPSTUGA ESPHome <span class="stars" data-repo="alpstuga-esphome">★ 92</span></h3>
+      <p>The IKEA ALPSTUGA air quality sensor with ESPHome: a settable temperature offset and all values over Wi-Fi, with a XIAO ESP32-C3 on the SEN63C I²C bus.</p>
+    </div>
+  </a>
+  <a class="card" href="https://github.com/tuct/aqMood">
+    <div class="img contain"><img src="img/aqmood.png" alt="aqMood air quality monitor with aRGB LEDs" loading="lazy"></div>
+    <div class="body">
+      <h3>aqMood <span class="stars" data-repo="aqMood">★ 13</span></h3>
+      <p>A slightly emotional air quality monitor: PM, VOC, CO2, NOx, temperature and humidity on a color LCD, with emojis and aRGB LEDs. Custom PCB and ESPHome firmware.</p>
+    </div>
+  </a>
+  <a class="card" href="https://tuct.github.io/esphome-lvgl-clock/">
+    <div class="img"><img src="img/esphome-lvgl-clock.jpg" alt="LVGL clock styles on an ESPHome display" loading="lazy"></div>
+    <div class="body">
+      <h3>ESPHome LVGL Clock <span class="stars" data-repo="esphome-lvgl-clock">★ 7</span></h3>
+      <p>A clock widget for LVGL on ESPHome, in different styles that you can configure.</p>
+    </div>
+  </a>
+  <a class="card" href="https://github.com/tuct/smart-control-for-prusa-enclosure">
+    <div class="img"><img src="img/prusa-enclosure.jpg" alt="Control unit on the Prusa enclosure" loading="lazy"></div>
+    <div class="body">
+      <h3>Prusa Enclosure Control <span class="stars" data-repo="smart-control-for-prusa-enclosure">★ 10</span></h3>
+      <p>ESPHome control for the original Prusa enclosure: temperature, air quality and automatic control of the air filter.</p>
+    </div>
+  </a>
+</section>
+
+<h2>What I work with</h2>
+<section class="about">
+  <div><b>ESPHome and ESP32</b><span>Custom components, UART protocols, XIAO boards, LVGL displays</span></div>
+  <div><b>Home Assistant</b><span>Integrations, HACS, dashboard cards, Matter</span></div>
+  <div><b>Hardware</b><span>Logic analyzer captures, custom PCBs, 3D printed cases</span></div>
+</section>
+
+<footer>
+  <span>© Tobias Stanzel · <a href="https://github.com/tuct">github.com/tuct</a></span>
+  <span><a href="https://ko-fi.com/P4P721ETB5">Ko-fi</a></span>
+</footer>
+
+</div>
+<script>
+// Live star counts; the numbers in the page are the fallback.
+fetch("https://api.github.com/users/tuct/repos?per_page=100")
+  .then(r => r.ok ? r.json() : [])
+  .then(repos => {
+    const stars = Object.fromEntries(repos.map(r => [r.name, r.stargazers_count]));
+    document.querySelectorAll("[data-repo]").forEach(el => {
+      const n = stars[el.dataset.repo];
+      if (typeof n === "number") el.textContent = "★ " + n;
+    });
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
