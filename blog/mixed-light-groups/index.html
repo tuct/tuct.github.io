@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How to put Zigbee, Matter and Wi-Fi lights in one Home Assistant group</title>
+<title>Zigbee, Matter and Wi-Fi lights in one Home Assistant group</title>
 <meta name="description" content="A Zigbee group can't contain Matter or Wi-Fi lights. How to build one Home Assistant group for all of them, and what to do about remotes that skip Home Assistant.">
 <meta name="author" content="Tobias Stanzel">
 <link rel="canonical" href="https://tuct.github.io/blog/mixed-light-groups/">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://tuct.github.io/blog/mixed-light-groups/">
-<meta property="og:title" content="How to put Zigbee, Matter and Wi-Fi lights in one Home Assistant group">
-<meta property="og:description" content="Why mixed lights get messy in Home Assistant, and how to set them up so that they don't.">
+<meta property="og:title" content="How Home Assistant lights turn into spaghetti, one lamp at a time">
+<meta property="og:description" content="And how to untangle them: one group for Zigbee, Matter and Wi-Fi lights.">
 <meta property="og:image" content="https://tuct.github.io/blog/mixed-light-groups/card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -19,7 +19,7 @@
 <link rel="icon" href="https://github.com/tuct.png?size=64">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BlogPosting",
- "headline":"How to put Zigbee, Matter and Wi-Fi lights in one Home Assistant group",
+ "headline":"How Home Assistant lights turn into spaghetti, one lamp at a time",
  "datePublished":"2026-12-31",
  "image":"https://tuct.github.io/blog/mixed-light-groups/card.jpg",
  "mainEntityOfPage":"https://tuct.github.io/blog/mixed-light-groups/",
@@ -29,14 +29,15 @@
 :root{--bg:#0c121a;--panel:#131c26;--line:#223140;--text:#eef3f5;--muted:#9fb0b8;--teal:#0E8F8A;--teal2:#14b3ac}
 *{box-sizing:border-box;margin:0}
 body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
- background:radial-gradient(1100px 600px at 10% -10%,#123a3a 0%,transparent 60%),var(--bg);color:var(--text);line-height:1.65;font-size:18px}
+ background:radial-gradient(1100px 600px at 10% -10%,#123a3a 0%,transparent 60%),var(--bg);color:var(--text);line-height:1.65;font-size:20px}
 a{color:var(--teal2)}
 a:focus-visible,pre:focus-visible{outline:2px solid var(--teal2);outline-offset:3px;border-radius:4px}
-.wrap{max-width:768px;margin:0 auto;padding:0 24px}
+.wrap{max-width:948px;margin:0 auto;padding:0 24px}
 .top{padding:28px 0 0;font-size:16px}
 .top a{text-decoration:none}
 .top a:hover{text-decoration:underline}
 h1{font-size:clamp(32px,5.5vw,46px);line-height:1.12;letter-spacing:-.8px;font-weight:800;margin:40px 0 14px;text-wrap:balance}
+.sub{font-size:23px;line-height:1.45;color:#cfdbe0;margin-bottom:14px;text-wrap:balance}
 .meta{color:var(--muted);font-size:16px;margin-bottom:32px}
 h2{font-size:27px;line-height:1.25;font-weight:750;margin:52px 0 14px;text-wrap:balance}
 p,ul,ol{margin:0 0 18px;color:#dbe5e9}
@@ -48,6 +49,13 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padd
 pre code{background:none;border:0;padding:0;font-size:15px;color:#dbe5e9}
 img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
 figure{margin:0 0 28px}
+.loop{position:relative}
+video{display:block;width:100%;height:auto;aspect-ratio:1466/1020;border-radius:14px;border:1px solid var(--line);background:#17445a}
+video:focus-visible{outline:2px solid var(--teal2);outline-offset:3px}
+.toggle{position:absolute;top:14px;left:14px;min-width:76px;min-height:36px;padding:6px 14px;font:600 14px/1.4 inherit;font-family:inherit;color:#eef3f5;background:rgba(12,18,26,.8);border:1px solid #9fb0b8;border-radius:999px;cursor:pointer}
+.toggle:hover{background:#0c121a}
+.toggle:focus-visible{outline:2px solid var(--teal2);outline-offset:3px}
+@media (max-width:700px){body{font-size:18px}video{aspect-ratio:720/1480}.toggle{top:44px;left:auto;right:10px}}
 figcaption{color:var(--muted);font-size:15px;margin-top:10px}
 footer{margin:64px 0 40px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:15px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 </style>
@@ -57,17 +65,22 @@ footer{margin:64px 0 40px;padding-top:24px;border-top:1px solid var(--line);colo
 <nav class="top"><a href="/">← Tobias Stanzel</a></nav>
 <main>
 <article>
-<h1>How to put Zigbee, Matter and Wi-Fi lights in one Home Assistant group</h1>
+<h1>How Home Assistant lights turn into spaghetti, one lamp at a time</h1>
+<p class="sub">And how to untangle them: one group for Zigbee, Matter and Wi-Fi lights.</p>
 <p class="meta">Tobias Stanzel · <time datetime="2026-12-31">December 31, 2026</time></p>
 
 <p>I've been using Home Assistant for almost six years. It started with Zigbee only. Then came ESPHome, some Wi-Fi plugs, and now Matter.</p>
-<p>The lights around my couch show what that does to a setup. Most of them are in a Zigbee group. Two more hang on Matter plugs, and one on a Tasmota plug. For me that is one thing, "the couch lights". For Home Assistant it was a group, three plugs, and two automations whose only job was to make the plugs follow the group.</p>
-<p>It worked. But it's the kind of thing you forget about until you replace a lamp, and then something stops switching and you have to find out why.</p>
+<p>My couch lights are a good example of how messy that gets. Most of them are in a Zigbee group. Two more are plugged into Matter smart plugs, and one into a Tasmota plug. To me, they are all just "the couch lights". To Home Assistant, they were a group, three plugs, and two automations whose only job was to make the plugs follow the group.</p>
+<p>It worked. But it's the kind of thing you forget about. Then you replace a lamp, something stops switching, and you have to find out why.</p>
 <p>Here is why mixed lights get messy, and how to set them up so that they don't.</p>
 
-<figure>
-<img src="home.jpg" width="1600" height="900" alt="Illustration of a kitchen and living room with Zigbee, Matter, Thread, Wi-Fi, Tasmota and ESPHome devices. A diagram next to it shows each remote connected to a group, and each group connected to its lights.">
-<figcaption>The goal: every remote controls a group, whatever the lights in it use. Example home, not mine.</figcaption>
+<figure class="loop">
+<video data-loop="messy" muted loop playsinline controls preload="none" aria-label="Animation without sound. A home grows from 2 lights to 13 lights. Next to it, a diagram of its Home Assistant setup fills with 5 automations and many crossing lines between remotes, groups and lights.">
+<source src="messy-tall.mp4" type="video/mp4" media="(max-width: 700px)">
+<source src="messy.mp4" type="video/mp4">
+</video>
+<button type="button" class="toggle" hidden>Pause</button>
+<figcaption>The left side shows an example home. The right side shows its connections in Home Assistant. Each new lamp adds connections.</figcaption>
 </figure>
 
 <h2>Why you can't just use a Zigbee group</h2>
@@ -75,35 +88,48 @@ footer{margin:64px 0 40px;padding-top:24px;border-top:1px solid var(--line);colo
 <p>But only devices in that Zigbee network can be members. A Matter lamp or a Wi-Fi plug can't join. And Home Assistant has no native Matter groups yet, so you can't solve it from the other side either.</p>
 
 <h2>Why the usual fixes get messy</h2>
-<p><strong>List every light in every automation.</strong> This is how most of us start. The motion sensor, the remote, the bedtime script and the dashboard each name the same four lights. Replace one lamp and you have to find all of those places.</p>
+<p><strong>List every light in every automation.</strong> This is how most of us start. The motion sensor, the remote, the bedtime script and the dashboard each name the same four lamps. Replace one lamp and you have to find all of those places.</p>
 <p><strong>Add automations that make the other lights follow.</strong> That's what I did. Each one is simple, but nothing on the remote or the group tells you that they exist.</p>
-<p><strong>Give the new lamp the old entity ID.</strong> This is a good trick when you swap one lamp for another. It doesn't help when you add a lamp, or when one lamp becomes two.</p>
+<p><strong>Give the new lamp the old entity ID.</strong> This is a good trick when you replace one lamp with another. It doesn't help when you add a lamp, or when one lamp becomes two.</p>
+
+<figure class="loop">
+<video data-loop="break" muted loop playsinline controls preload="none" aria-label="Animation without sound. One counter lamp is replaced. The remote that uses a group still works. An automation and a touch screen that named the old lamp turn red, with broken lines to the new lamp.">
+<source src="break-tall.mp4" type="video/mp4" media="(max-width: 700px)">
+<source src="break.mp4" type="video/mp4">
+</video>
+<button type="button" class="toggle" hidden>Pause</button>
+<figcaption>You replace one counter lamp and update its group. The button that uses the group continues to work. The red lines show the controls that used the old lamp directly.</figcaption>
+</figure>
 
 <h2>What works: a group between the controls and the lights</h2>
 <p>The rule I use now: remotes, automations and dashboards control a group, never a single lamp. When a lamp changes, only the group changes.</p>
 <p>You can do this with what Home Assistant already has.</p>
 <ol>
-<li><strong>Keep the Zigbee group.</strong> Create it in deCONZ, ZHA or Zigbee2MQTT, with the Zigbee lamps only.</li>
-<li><strong>Show smart plugs as lights.</strong> A light group takes only lights. In <em>Settings &gt; Devices &amp; services &gt; Helpers</em>, create a helper that changes the device type of a switch, and choose light.</li>
-<li><strong>Create a light group on top.</strong> In the same place, create a light group. Add the Zigbee <em>group</em> as a member, not its lamps, and then the other lights.</li>
-<li><strong>Point everything at the new group.</strong> Automations, scripts, dashboards, voice assistants.</li>
+<li>In deCONZ, ZHA or Zigbee2MQTT, create a group that contains only the Zigbee lamps.</li>
+<li>In Home Assistant, go to <em>Settings &gt; Devices &amp; services &gt; Helpers</em>.</li>
+<li>For each smart plug, create a helper that changes the device type of the switch to a light.</li>
+<li>Create a light group.</li>
+<li>Add the Zigbee <em>group</em> to the light group. Do not add its lamps.</li>
+<li>Add the other lights.</li>
+<li>In your automations, scripts and dashboards, replace the lamps with the new group.</li>
 </ol>
-<p>For a couch like mine, that looks like this:</p>
+<p>Step 3 is necessary because a light group can contain only lights.</p>
+<p>This is an example for a couch like mine:</p>
 <pre tabindex="0" aria-label="Members of the couch group"><code>light.couch
 ├── light.couch_zigbee   the Zigbee group, one command
 ├── light.floor_lamp     Matter plug
 ├── light.shelf          Matter plug
 └── light.window         Tasmota plug</code></pre>
-<p>Adding the Zigbee group, and not its lamps, matters. If you add five Zigbee lamps one by one, Home Assistant sends five commands, and you can sometimes see the lamps switch one after the other. With the Zigbee group inside, it's one.</p>
+<p>Step 5 is important. If you add five Zigbee lamps, Home Assistant sends five commands. Sometimes you can see that the lamps do not switch at the same time. If you add the Zigbee group, Home Assistant sends only one command.</p>
 
 <h2>The catch: remotes that skip Home Assistant</h2>
-<p>If a Zigbee remote controls the Zigbee group directly, Home Assistant isn't involved in the button press. The Zigbee lamps switch, and the Matter and Wi-Fi ones stay as they were.</p>
-<p>You have two options:</p>
+<p>Some Zigbee remotes control the Zigbee group directly. The command does not go through Home Assistant. The Zigbee lamps switch, but the Matter and Wi-Fi lights do not.</p>
+<p>There are two solutions:</p>
 <ul>
-<li>Send the remote through Home Assistant and let it control <code>light.couch</code>. Everything switches together, but the remote does nothing while Home Assistant is down.</li>
-<li>Keep the direct link, and let the other lights follow the Zigbee group.</li>
+<li>Use an automation to connect the remote to <code>light.couch</code>. All lights then switch together. The remote does not work when Home Assistant is off.</li>
+<li>Keep the direct connection, and make the other lights follow the Zigbee group.</li>
 </ul>
-<p>The second option needs one automation:</p>
+<p>For the second solution, create this automation:</p>
 <pre tabindex="0" aria-label="Automation in YAML"><code>alias: Couch - other lights follow the Zigbee group
 triggers:
   - trigger: state
@@ -116,20 +142,43 @@ actions:
         - light.floor_lamp
         - light.shelf
         - light.window</code></pre>
-<p>It follows on and off only. Brightness and color need more work.</p>
+<p>With this automation, the other lights follow only on and off. They do not follow the brightness or the color.</p>
 
 <h2>Replacing a lamp</h2>
-<p>Say a Zigbee lamp dies and you buy a Matter one. Take the old lamp out of the Zigbee group and add the new one to <code>light.couch</code>. If you use the automation above, add it there too. The remote, the other automations and the dashboard stay as they are.</p>
-<p>This is also a calm way to move from Zigbee to Matter: one lamp at a time.</p>
+<p>For example, a Zigbee lamp is defective, and you have a new Matter lamp.</p>
+<ol>
+<li>Remove the old lamp from the Zigbee group.</li>
+<li>Add the new lamp to <code>light.couch</code>.</li>
+<li>If you use the automation above, add the new lamp to it.</li>
+</ol>
+<p>The remote, the other automations and the dashboard stay the same.</p>
+<figure class="loop">
+<video data-loop="swap" muted loop playsinline controls preload="none" aria-label="Animation without sound. Lamps and plugs in the home are replaced one after the other, several of them with Matter devices. The remotes and their lines to the groups do not change.">
+<source src="swap-tall.mp4" type="video/mp4" media="(max-width: 700px)">
+<source src="swap.mp4" type="video/mp4">
+</video>
+<button type="button" class="toggle" hidden>Pause</button>
+<figcaption>You replace the lamps one at a time. The remotes and their connections stay the same. In this example, Group Manager makes the groups.</figcaption>
+</figure>
+
+<p>You can also change from Zigbee to Matter in this way, one lamp at a time.</p>
 
 <h2>If you don't want to do it by hand</h2>
 <p>For one room, the steps above are fine. In a whole house, the hard part is finding out what controls what, and then changing all of it.</p>
 <p>So we built <a href="https://github.com/tuct/group-manager-ha">Group Manager</a>, a free, open source integration for Home Assistant. It shows your remotes, automations, groups and lights on one page, and suggests the groups that are missing. It also builds the mixed groups from this post, with the Zigbee group inside and the other lights following. It can move many of your automations and dashboards to the new group, and you see each change before it happens.</p>
+<figure class="loop">
+<video data-loop="clean" muted loop playsinline controls preload="none" aria-label="Animation without sound. The messy diagram with 5 automations and broken red lines changes. Each remote now connects to a group, and each group to its lights, with 0 automations.">
+<source src="clean-tall.mp4" type="video/mp4" media="(max-width: 700px)">
+<source src="clean.mp4" type="video/mp4">
+</video>
+<button type="button" class="toggle" hidden>Pause</button>
+<figcaption>This is the same home with Group Manager. Each remote controls a group. The home does not need the 5 automations.</figcaption>
+</figure>
 <figure>
 <a href="group-manager.webp"><img src="group-manager.webp" width="1920" height="1662" loading="lazy" alt="Group Manager with example data. A selected kitchen remote is connected by lines to a mixed group with three lights, and directly to a window lamp, for which a group is suggested."></a>
-<figcaption>Group Manager with example data: everything the selected remote controls. The red line is a lamp without a group. Select the picture for the full size.</figcaption>
+<figcaption>This is Group Manager with example data. The lines show all that the selected remote controls. The red line shows a lamp without a group. Select the picture to see the full size.</figcaption>
 </figure>
-<p>It's an early version. I run it with deCONZ and Matter. ZHA, Zigbee2MQTT, Philips Hue and Z-Wave are only tested with simulated data so far, so if you use one of those, I'd really like to <a href="https://github.com/tuct/group-manager-ha/issues">hear how it goes</a>.</p>
+<p>It's an early version. I run it with deCONZ and Matter. So far, ZHA, Zigbee2MQTT, Philips Hue and Z-Wave are only tested with simulated data. If you use one of those, I'd really like to <a href="https://github.com/tuct/group-manager-ha/issues">hear how it goes</a>.</p>
 </article>
 </main>
 <footer>
@@ -137,5 +186,29 @@ actions:
   <span><a href="/">More projects</a></span>
 </footer>
 </div>
+<script>
+// Loops play only while they are on screen, and never on their own with reduced motion.
+const narrow = matchMedia("(max-width: 700px)").matches;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const seen = new IntersectionObserver(entries => entries.forEach(({target: v, isIntersecting}) => {
+  if (isIntersecting && v.wanted) v.play().catch(() => {});
+  else v.pause();
+}), {threshold: 0.4});
+document.querySelectorAll("video[data-loop]").forEach(v => {
+  const button = v.nextElementSibling;
+  const label = () => { button.textContent = v.wanted ? "Pause" : "Play"; };
+  v.poster = v.dataset.loop + (narrow ? "-tall" : "") + ".jpg";
+  v.removeAttribute("controls"); // without JavaScript, the browser's own controls stay
+  v.wanted = !still;
+  button.hidden = false;
+  label();
+  button.addEventListener("click", () => {
+    v.wanted = v.paused;
+    if (v.wanted) v.play().catch(() => {}); else v.pause();
+    label();
+  });
+  seen.observe(v);
+});
+</script>
 </body>
 </html>
