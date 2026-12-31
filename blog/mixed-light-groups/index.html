@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to put Zigbee, Matter and Wi-Fi lights in one Home Assistant group</title>
+<meta name="description" content="A Zigbee group can't contain Matter or Wi-Fi lights. How to build one Home Assistant group for all of them, and what to do about remotes that skip Home Assistant.">
+<meta name="author" content="Tobias Stanzel">
+<link rel="canonical" href="https://tuct.github.io/blog/mixed-light-groups/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tuct.github.io/blog/mixed-light-groups/">
+<meta property="og:title" content="How to put Zigbee, Matter and Wi-Fi lights in one Home Assistant group">
+<meta property="og:description" content="Why mixed lights get messy in Home Assistant, and how to set them up so that they don't.">
+<meta property="og:image" content="https://tuct.github.io/blog/mixed-light-groups/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-31">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://github.com/tuct.png?size=64">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting",
+ "headline":"How to put Zigbee, Matter and Wi-Fi lights in one Home Assistant group",
+ "datePublished":"2026-12-31",
+ "image":"https://tuct.github.io/blog/mixed-light-groups/card.jpg",
+ "mainEntityOfPage":"https://tuct.github.io/blog/mixed-light-groups/",
+ "author":{"@type":"Person","name":"Tobias Stanzel","url":"https://tuct.github.io/"}}
+</script>
+<style>
+:root{--bg:#0c121a;--panel:#131c26;--line:#223140;--text:#eef3f5;--muted:#9fb0b8;--teal:#0E8F8A;--teal2:#14b3ac}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+ background:radial-gradient(1100px 600px at 10% -10%,#123a3a 0%,transparent 60%),var(--bg);color:var(--text);line-height:1.65;font-size:18px}
+a{color:var(--teal2)}
+a:focus-visible,pre:focus-visible{outline:2px solid var(--teal2);outline-offset:3px;border-radius:4px}
+.wrap{max-width:768px;margin:0 auto;padding:0 24px}
+.top{padding:28px 0 0;font-size:16px}
+.top a{text-decoration:none}
+.top a:hover{text-decoration:underline}
+h1{font-size:clamp(32px,5.5vw,46px);line-height:1.12;letter-spacing:-.8px;font-weight:800;margin:40px 0 14px;text-wrap:balance}
+.meta{color:var(--muted);font-size:16px;margin-bottom:32px}
+h2{font-size:27px;line-height:1.25;font-weight:750;margin:52px 0 14px;text-wrap:balance}
+p,ul,ol{margin:0 0 18px;color:#dbe5e9}
+ul,ol{padding-left:26px}
+li{margin-bottom:10px}
+strong{color:var(--text)}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;font-size:.88em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;overflow-x:auto;margin:0 0 22px;line-height:1.5}
+pre code{background:none;border:0;padding:0;font-size:15px;color:#dbe5e9}
+img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+figure{margin:0 0 28px}
+figcaption{color:var(--muted);font-size:15px;margin-top:10px}
+footer{margin:64px 0 40px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:15px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="/">← Tobias Stanzel</a></nav>
+<main>
+<article>
+<h1>How to put Zigbee, Matter and Wi-Fi lights in one Home Assistant group</h1>
+<p class="meta">Tobias Stanzel · <time datetime="2026-12-31">December 31, 2026</time></p>
+
+<p>I've been using Home Assistant for almost six years. It started with Zigbee only. Then came ESPHome, some Wi-Fi plugs, and now Matter.</p>
+<p>The lights around my couch show what that does to a setup. Most of them are in a Zigbee group. Two more hang on Matter plugs, and one on a Tasmota plug. For me that is one thing, "the couch lights". For Home Assistant it was a group, three plugs, and two automations whose only job was to make the plugs follow the group.</p>
+<p>It worked. But it's the kind of thing you forget about until you replace a lamp, and then something stops switching and you have to find out why.</p>
+<p>Here is why mixed lights get messy, and how to set them up so that they don't.</p>
+
+<figure>
+<img src="home.jpg" width="1600" height="900" alt="Illustration of a kitchen and living room with Zigbee, Matter, Thread, Wi-Fi, Tasmota and ESPHome devices. A diagram next to it shows each remote connected to a group, and each group connected to its lights.">
+<figcaption>The goal: every remote controls a group, whatever the lights in it use. Example home, not mine.</figcaption>
+</figure>
+
+<h2>Why you can't just use a Zigbee group</h2>
+<p>A Zigbee group lives in the Zigbee network. The coordinator sends one command, and all lamps in the group react at once. A Zigbee remote can also control the group directly, so the light switch still works while Home Assistant restarts.</p>
+<p>But only devices in that Zigbee network can be members. A Matter lamp or a Wi-Fi plug can't join. And Home Assistant has no native Matter groups yet, so you can't solve it from the other side either.</p>
+
+<h2>Why the usual fixes get messy</h2>
+<p><strong>List every light in every automation.</strong> This is how most of us start. The motion sensor, the remote, the bedtime script and the dashboard each name the same four lights. Replace one lamp and you have to find all of those places.</p>
+<p><strong>Add automations that make the other lights follow.</strong> That's what I did. Each one is simple, but nothing on the remote or the group tells you that they exist.</p>
+<p><strong>Give the new lamp the old entity ID.</strong> This is a good trick when you swap one lamp for another. It doesn't help when you add a lamp, or when one lamp becomes two.</p>
+
+<h2>What works: a group between the controls and the lights</h2>
+<p>The rule I use now: remotes, automations and dashboards control a group, never a single lamp. When a lamp changes, only the group changes.</p>
+<p>You can do this with what Home Assistant already has.</p>
+<ol>
+<li><strong>Keep the Zigbee group.</strong> Create it in deCONZ, ZHA or Zigbee2MQTT, with the Zigbee lamps only.</li>
+<li><strong>Show smart plugs as lights.</strong> A light group takes only lights. In <em>Settings &gt; Devices &amp; services &gt; Helpers</em>, create a helper that changes the device type of a switch, and choose light.</li>
+<li><strong>Create a light group on top.</strong> In the same place, create a light group. Add the Zigbee <em>group</em> as a member, not its lamps, and then the other lights.</li>
+<li><strong>Point everything at the new group.</strong> Automations, scripts, dashboards, voice assistants.</li>
+</ol>
+<p>For a couch like mine, that looks like this:</p>
+<pre tabindex="0" aria-label="Members of the couch group"><code>light.couch
+├── light.couch_zigbee   the Zigbee group, one command
+├── light.floor_lamp     Matter plug
+├── light.shelf          Matter plug
+└── light.window         Tasmota plug</code></pre>
+<p>Adding the Zigbee group, and not its lamps, matters. If you add five Zigbee lamps one by one, Home Assistant sends five commands, and you can sometimes see the lamps switch one after the other. With the Zigbee group inside, it's one.</p>
+
+<h2>The catch: remotes that skip Home Assistant</h2>
+<p>If a Zigbee remote controls the Zigbee group directly, Home Assistant isn't involved in the button press. The Zigbee lamps switch, and the Matter and Wi-Fi ones stay as they were.</p>
+<p>You have two options:</p>
+<ul>
+<li>Send the remote through Home Assistant and let it control <code>light.couch</code>. Everything switches together, but the remote does nothing while Home Assistant is down.</li>
+<li>Keep the direct link, and let the other lights follow the Zigbee group.</li>
+</ul>
+<p>The second option needs one automation:</p>
+<pre tabindex="0" aria-label="Automation in YAML"><code>alias: Couch - other lights follow the Zigbee group
+triggers:
+  - trigger: state
+    entity_id: light.couch_zigbee
+    to: ["on", "off"]
+actions:
+  - action: "light.turn_{{ trigger.to_state.state }}"
+    target:
+      entity_id:
+        - light.floor_lamp
+        - light.shelf
+        - light.window</code></pre>
+<p>It follows on and off only. Brightness and color need more work.</p>
+
+<h2>Replacing a lamp</h2>
+<p>Say a Zigbee lamp dies and you buy a Matter one. Take the old lamp out of the Zigbee group and add the new one to <code>light.couch</code>. If you use the automation above, add it there too. The remote, the other automations and the dashboard stay as they are.</p>
+<p>This is also a calm way to move from Zigbee to Matter: one lamp at a time.</p>
+
+<h2>If you don't want to do it by hand</h2>
+<p>For one room, the steps above are fine. In a whole house, the hard part is finding out what controls what, and then changing all of it.</p>
+<p>So we built <a href="https://github.com/tuct/group-manager-ha">Group Manager</a>, a free, open source integration for Home Assistant. It shows your remotes, automations, groups and lights on one page, and suggests the groups that are missing. It also builds the mixed groups from this post, with the Zigbee group inside and the other lights following. It can move many of your automations and dashboards to the new group, and you see each change before it happens.</p>
+<figure>
+<a href="group-manager.webp"><img src="group-manager.webp" width="1920" height="1662" loading="lazy" alt="Group Manager with example data. A selected kitchen remote is connected by lines to a mixed group with three lights, and directly to a window lamp, for which a group is suggested."></a>
+<figcaption>Group Manager with example data: everything the selected remote controls. The red line is a lamp without a group. Select the picture for the full size.</figcaption>
+</figure>
+<p>It's an early version. I run it with deCONZ and Matter. ZHA, Zigbee2MQTT, Philips Hue and Z-Wave are only tested with simulated data so far, so if you use one of those, I'd really like to <a href="https://github.com/tuct/group-manager-ha/issues">hear how it goes</a>.</p>
+</article>
+</main>
+<footer>
+  <span>© Tobias Stanzel · <a href="https://github.com/tuct">github.com/tuct</a></span>
+  <span><a href="/">More projects</a></span>
+</footer>
+</div>
+</body>
+</html>
